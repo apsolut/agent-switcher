@@ -74,6 +74,7 @@ Everything needed to rebuild and keep working on Agent Switchyard, and nothing e
 | `.cargo/config.toml.example` | How to point a GNU build at MinGW (fill in your own folder). |
 | `.github/workflows/release.yml` | Lets GitHub build and release the .exe (see "Making a release"). |
 | `docs/screenshots/` | The pictures at the top of this page (made with `--screenshot`, sample data only). |
+| `about.toml`, `about.hbs.md`, `resources/licenses.md` | The libraries' full licence texts, built into the program, and how `cargo about` makes them. |
 | `README.md`, `CHANGELOG.md` | How to build, what changed. |
 | `LICENSE`, `NOTICE.md`, `THIRD-PARTY-LICENSES.md` | The licence and the credits; they must travel with the code. |
 | `.gitignore` | Keeps everything below out. |
@@ -109,16 +110,16 @@ menu (or run it with `--install`).
 
 ## Making a release
 
-GitHub can build the program for you; no .exe is ever committed. (The job hasn't run on
-GitHub yet and builds with the MSVC toolchain, so watch the first run. If it fails, upload a
-local build by hand as described below.)
+GitHub builds the program for you; no .exe is ever committed. Release the .exe GitHub builds,
+not one built on your computer: a local build carries the folder it was built in (Settings →
+About shows it), which includes your Windows user name.
 
 1. Raise `version` in `Cargo.toml` and add a section for it at the top of `CHANGELOG.md`.
 2. Commit and push.
 3. Tag that version and push the tag:
    ```
-   git tag v0.11.0
-   git push origin v0.11.0
+   git tag v0.11.1
+   git push origin v0.11.1
    ```
 4. On GitHub's Actions tab the **Release** job tests and builds the program on a Windows
    machine (a few minutes), then makes a **draft** release with the .exe, a .zip (program plus
@@ -126,8 +127,7 @@ local build by hand as described below.)
 5. Open Releases, read the draft, press **Publish**.
 
 The job stops if the tag and `Cargo.toml` disagree. Actions → Release → **Run workflow** builds
-the same files without releasing (download them from the run's Artifacts). You can also skip
-all this and upload `target/release/agent-switchyard.exe` to a release by hand.
+the same files without releasing (download them from the run's Artifacts).
 
 New pictures for this page: `agent-switchyard.exe --screenshot docs/screenshots/chat.png --view thread`
 (also `--theme carbon`, or `--view providers`). They use built-in sample data, never your chats.

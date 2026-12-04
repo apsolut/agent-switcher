@@ -6,6 +6,12 @@ Versions follow `major.minor.patch`. Before 1.0 the middle number goes up with e
 new features, the last one for fixes only. The number lives in one place (Cargo.toml) and the
 app, the .exe's file details and this list all read it.
 
+## 0.11.1 — 2026-12-04
+- Ready to publish: the full licence texts of every library (and of the built-in Hack font)
+  are now in the program, under Settings → About → Credits and licences → Licence texts,
+  generated with `cargo about` for both the local and the GitHub build.
+- The licence names the author: Aleksandar Perisic (apsolut).
+
 ## 0.11.0 — 2026-12-04
 - README opens with pictures of the app (a chat in Carbon and Light, and the agents page),
   kept in `docs/screenshots/`, plus a Download section.

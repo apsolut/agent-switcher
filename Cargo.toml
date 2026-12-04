@@ -1,8 +1,10 @@
 [package]
 name = "agent-switchyard"
-version = "0.11.0"
+version = "0.11.1"
 edition = "2021"
+authors = ["Aleksandar Perisic (apsolut)"]
 license = "MIT"
+repository = "https://github.com/apsolut/agent-switcher"
 readme = "README.md"
 description = "A personal desktop workspace for coding agents, with a read-only board for the apsolut-agents harness."
 

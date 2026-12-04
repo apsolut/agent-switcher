@@ -8,7 +8,7 @@ Points worth knowing:
 - **option-ext** is MPL-2.0: its source stays available on crates.io; if you change that library, publish your changes to it.
 - **clipboard-win** and **error-code** are BSL-1.0 (Boost); **self_cell** is used under Apache-2.0 (it also offers GPL-2.0).
 - Windows system fonts (Segoe UI, Consolas) are only read from the computer at run time; none are included.
-- Before publishing a release build (an .exe), include the full licence texts, for example with `cargo about generate`. Publishing only the source needs this list and each library's own licence, which is in its repository.
+- The full licence texts are in [resources/licenses.md](resources/licenses.md), built into the program (Settings → About → Credits and licences → Licence texts). Regenerate it after changing libraries: `cargo about generate about.hbs.md -o resources/licenses.md` (see `about.toml`).
 
 | Crate | Version | License | Source |
 |---|---|---|---|
