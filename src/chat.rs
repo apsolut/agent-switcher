@@ -15,6 +15,10 @@ pub const COMPOSER_ID: &str = "composer_text";
 
 impl App {
     pub fn new_thread_view(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
+        if self.show_welcome() {
+            self.welcome_view(ui, actions);
+            return;
+        }
         let p = self.palette;
         let area = ui.max_rect();
         let width = self.store.settings.chat_width.min(area.width() - 48.0);

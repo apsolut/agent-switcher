@@ -92,15 +92,25 @@ pub fn workspace_for(project_path: &str) -> Option<PathBuf> {
 /// usual places, or near the projects already added (people keep their code together).
 /// Installing from it needs no internet.
 pub fn find_clone(setting: &str, projects: &[crate::model::Project]) -> Option<PathBuf> {
+    let is_clone = |p: &Path| p.join("install.sh").is_file() && p.join("template").is_dir();
+    // The copy "Get apsolut-agents" downloads: checked every time (it can appear any moment).
+    if setting.trim().is_empty() && is_clone(&own_copy_dir()) {
+        return Some(own_copy_dir());
+    }
+    search_clone(setting, projects)
+}
+
+/// `find_clone` without the downloaded copy: the setting, the usual places, near projects.
+fn search_clone(setting: &str, projects: &[crate::model::Project]) -> Option<PathBuf> {
     use std::collections::HashMap;
     use std::sync::{Mutex, OnceLock};
+    let is_clone = |p: &Path| p.join("install.sh").is_file() && p.join("template").is_dir();
     static CACHE: OnceLock<Mutex<HashMap<String, Option<PathBuf>>>> = OnceLock::new();
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
     let key = format!("{setting}|{}", projects.iter().map(|p| p.path.as_str()).collect::<Vec<_>>().join("|"));
     if let Some(hit) = cache.lock().unwrap().get(&key) {
         return hit.clone();
     }
-    let is_clone = |p: &Path| p.join("install.sh").is_file() && p.join("template").is_dir();
     let found = if !setting.trim().is_empty() {
         Some(PathBuf::from(setting.trim())).filter(|p| is_clone(p))
     } else {
@@ -145,6 +155,46 @@ pub fn find_clone(setting: &str, projects: &[crate::model::Project]) -> Option<P
     };
     cache.lock().unwrap().insert(key, found.clone());
     found
+}
+
+/// Where "Get apsolut-agents" puts its own copy: beside the installed program.
+pub fn own_copy_dir() -> PathBuf {
+    crate::install::install_dir().join("apsolut-agents")
+}
+
+/// A path to show on screen, with the per-user part written the way Windows abbreviates it
+/// (%LOCALAPPDATA%\…), so pictures of the app don't carry the Windows user name.
+pub fn shown_path(p: &Path) -> String {
+    let s = p.display().to_string();
+    for (base, name) in [(dirs::data_local_dir(), "%LOCALAPPDATA%"), (dirs::home_dir(), "%USERPROFILE%")] {
+        if let Some(b) = base {
+            if let Ok(rest) = p.strip_prefix(&b) {
+                return format!("{name}\\{}", rest.display());
+            }
+        }
+    }
+    s
+}
+
+/// Where apsolut-agents is published.
+pub const HARNESS_URL: &str = "https://github.com/apsolut/apsolut-agents.git";
+
+/// A Git Bash line that downloads apsolut-agents at the version this board was made for
+/// (tag v`PROTOCOL_PIN`). git does the downloading; Agent Switchyard has no networking code.
+pub fn get_command(dir: &Path) -> String {
+    let d = bash_path(dir);
+    format!(
+        "mkdir -p {parent} && git -c advice.detachedHead=false clone --branch v{PROTOCOL_PIN} {HARNESS_URL} {d} && echo 'apsolut-agents {PROTOCOL_PIN} is ready: press Set up here on a project board.'",
+        parent = bash_path(dir.parent().unwrap_or(dir)),
+    )
+}
+
+/// A Git Bash line that moves a downloaded copy to the newest published version.
+pub fn update_command(dir: &Path) -> String {
+    let d = bash_path(dir);
+    format!(
+        "git -C {d} fetch --tags --force origin && t=$(git -C {d} tag --sort=-v:refname | head -n 1) && git -C {d} -c advice.detachedHead=false checkout \"$t\" && echo \"apsolut-agents is now $t\""
+    )
 }
 
 /// A Windows path written the way Git Bash accepts it, quoted: 'C:/a b/c'.
@@ -372,9 +422,21 @@ mod tests {
             scripts: vec![],
             instructions: String::new(),
         };
-        let found = find_clone("", &[pr]);
+        let found = search_clone("", &[pr]);
         let _ = std::fs::remove_dir_all(&root);
         assert_eq!(found, Some(clone));
+    }
+    #[test]
+    fn get_downloads_the_pinned_version_into_our_folder() {
+        let dir = std::path::Path::new("C:\\Users\\x\\AppData\\Local\\Programs\\AgentSwitchyard\\apsolut-agents");
+        let c = get_command(dir);
+        assert!(c.contains(&format!("clone --branch v{PROTOCOL_PIN} {HARNESS_URL} 'C:/Users/x/AppData/Local/Programs/AgentSwitchyard/apsolut-agents'")), "{c}");
+        assert!(c.starts_with("mkdir -p 'C:/Users/x/AppData/Local/Programs/AgentSwitchyard'"), "{c}");
+        let u = update_command(dir);
+        assert!(u.contains("fetch --tags") && u.contains("tag --sort=-v:refname"), "{u}");
+        if let Some(l) = dirs::data_local_dir() {
+            assert_eq!(shown_path(&l.join("Programs").join("A")), "%LOCALAPPDATA%\\Programs\\A");
+        }
     }
     #[test]
     fn frontmatter_follows_the_scripts() {

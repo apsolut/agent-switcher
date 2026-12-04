@@ -229,7 +229,8 @@ impl App {
         // `--view thread|board|settings|changes` picks what a `--screenshot` picture shows.
         let args: Vec<String> = std::env::args().collect();
         let view = args.iter().position(|a| a == "--view").and_then(|i| args.get(i + 1).cloned()).unwrap_or_default();
-        let mut store = if demo { demo_store() } else { Store::load() };
+        // `--view welcome`: a first start (no projects yet).
+        let mut store = if demo && view == "welcome" { Store::default() } else if demo { demo_store() } else { Store::load() };
         let mut start_route = Route::NewThread;
         // `--theme ghibli|paper|carbon|light|dark` for a `--screenshot` picture.
         if demo {
@@ -304,7 +305,7 @@ impl App {
             filter_project: None,
             settled_open: false,
             sidebar_open: true,
-            show_details: demo && start_route == Route::NewThread,
+            show_details: demo && start_route == Route::NewThread && view != "welcome",
             show_terminal: view == "changes",
             show_changes,
             popup: Popup::None,

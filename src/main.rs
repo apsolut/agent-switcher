@@ -20,6 +20,7 @@ mod settings;
 mod theme;
 mod tools;
 mod ui;
+mod welcome;
 
 use eframe::egui;
 

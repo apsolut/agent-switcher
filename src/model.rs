@@ -381,12 +381,15 @@ pub struct Settings {
     /// Font for the terminal (a file-name keyword such as "CaskaydiaCove Nerd"); empty = the
     /// theme's monospace font.
     pub terminal_font: String,
+    /// The first-start welcome was closed ("Start chatting").
+    pub welcome_done: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            theme: ThemePref::Light,
+            // Carbon (from apsolut-skills) is the first look new people get; a saved choice stays.
+            theme: ThemePref::Carbon,
             send_shortcut: SendShortcut::Enter,
             confirm_delete: true,
             confirm_archive: false,
@@ -417,6 +420,7 @@ impl Default for Settings {
             quiet_agents: true,
             harness_repo: String::new(),
             terminal_font: String::new(),
+            welcome_done: false,
         }
     }
 }

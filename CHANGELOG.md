@@ -6,6 +6,18 @@ Versions follow `major.minor.patch`. Before 1.0 the middle number goes up with e
 new features, the last one for fixes only. The number lives in one place (Cargo.toml) and the
 app, the .exe's file details and this list all read it.
 
+## 0.12.0 — 2026-12-04
+- Carbon is the default theme for new installs (a theme you already picked stays).
+- A welcome screen on first start: which agents were found, Add a project folder, and
+  apsolut-agents. It goes away once a project is added, or with Start chatting.
+- **Get apsolut-agents**: downloads apsolut-agents 0.14.0 (the version the board understands)
+  with git, in a terminal tab, into Agent Switchyard's own folder, so **Set up here** works in
+  every project. **Update apsolut-agents** fetches the newest version later. On the welcome
+  screen, every board without the harness, and Settings → Harness board.
+- Folders on screen are written as %LOCALAPPDATA%\… so pictures don't show your user name.
+- README opens like apsolut-agents: badges, the agents it works with, a one-line promise,
+  a caution, status, pictures (Carbon chat, welcome, agents), what you get and a quickstart.
+
 ## 0.11.1 — 2026-12-04
 - Ready to publish: the full licence texts of every library (and of the built-in Hack font)
   are now in the program, under Settings → About → Credits and licences → Licence texts,

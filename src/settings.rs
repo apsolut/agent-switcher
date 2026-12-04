@@ -333,11 +333,18 @@ impl App {
         self.setting_row(ui, "Show boards in the sidebar", "With waiting-on-you counts, running lanes and a red dot when the Andon is raised.", |ui| {
             ui.checkbox(&mut s.show_harness, "");
         });
-        let found = crate::harness::find_clone(&s.harness_repo, &self.store.projects).map(|c| format!("Using {}", c.display())).unwrap_or_else(|| "Not found: setting up a project then needs the online installer.".into());
-        self.setting_row(ui, "Your apsolut-agents folder", &format!("The local clone used to set up projects without going online. Leave empty to look in the usual places. {found}"), |ui| {
+        let clone = crate::harness::find_clone(&s.harness_repo, &self.store.projects);
+        let found = clone.as_ref().map(|c| format!("Using {}", crate::harness::shown_path(c))).unwrap_or_else(|| "Not found yet: press Get apsolut-agents below.".into());
+        self.setting_row(ui, "Your apsolut-agents folder", &format!("The local copy used to set up projects without going online. Leave empty to use the downloaded copy or look in the usual places. {found}"), |ui| {
             ui.add(egui::TextEdit::singleline(&mut s.harness_repo).hint_text("C:\\path\\to\\apsolut-agents").desired_width(220.0));
         });
         self.store.settings = s;
+        ui.add_space(6.0);
+        match &clone {
+            None => self.harness_get_row(ui, actions),
+            Some(c) if *c == crate::harness::own_copy_dir() => self.harness_update_row(ui, actions),
+            Some(_) => {}
+        }
 
         // Boards: what they are and how to make one.
         ui.add_space(14.0);

@@ -6,7 +6,7 @@ Agent Switchyard is an **unofficial** project. It is **not affiliated with, endo
 
 Agent Switchyard was made by studying T3 Code (https://github.com/pingdotgg/t3code), a desktop app for running coding agents. No T3 Code source file is included: Agent Switchyard is written from scratch in Rust. What it does take from T3 Code:
 
-- **Interaction design and layout:** the sidebar of projects and chats with a "Settled" shelf, the start screen with a centred message box, the model and access pickers, the three panel toggles, the project details card. The default "Light" theme's colours were measured from T3 Code's window.
+- **Interaction design and layout:** the sidebar of projects and chats with a "Settled" shelf, the start screen with a centred message box, the model and access pickers, the three panel toggles, the project details card. The "Light" theme's colours were measured from T3 Code's window (it was the default before 0.12.0; the default is now Carbon, from the author's own designs).
 - **Interface wording**, some of it word for word: the start-screen question and its placeholder, the names and descriptions of the four access levels (Supervised, Auto-accept edits, Auto, Full access), and several settings labels and descriptions.
 - **Rules and defaults** read from T3 Code's application files: how each access level maps to Codex and Claude settings, the default models, auto-settle after 3 days (1–90), sorting by last update, Enter to send.
 

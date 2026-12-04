@@ -69,13 +69,28 @@ impl App {
                             }
                             ui.label(RichText::new(&cmd).monospace().size(11.0).color(p.faint));
                         });
+                        if *c == crate::harness::own_copy_dir() {
+                            self.harness_update_row(ui, actions);
+                        }
                     }
                     None => {
                         ui.add(
                             egui::Label::new(
-                                RichText::new("No local copy of apsolut-agents was found (set its folder in Settings → Harness board). The project's README installs it with this command, which downloads it from GitHub; run it in the project folder yourself:")
-                                    .size(12.5)
-                                    .color(p.text),
+                                RichText::new(format!(
+                                    "apsolut-agents isn't on this computer yet. Get it downloads version {PROTOCOL_PIN} (the one this board understands) with git, in a terminal tab, into Agent Switchyard's own folder. After that, Set up here works in every project without going online."
+                                ))
+                                .size(12.5)
+                                .color(p.text),
+                            )
+                            .wrap(),
+                        );
+                        self.harness_get_row(ui, actions);
+                        ui.add_space(4.0);
+                        ui.add(
+                            egui::Label::new(
+                                RichText::new("Already have a copy? Set its folder in Settings → Harness board. Or install it straight into this project with its online installer, run in the project folder yourself:")
+                                    .size(12.0)
+                                    .color(p.muted),
                             )
                             .wrap(),
                         );
@@ -89,6 +104,40 @@ impl App {
                     }
                 }
             });
+    }
+
+    /// "Get apsolut-agents": downloads the harness (git clone of the pinned version) into
+    /// Agent Switchyard's own folder, in a Git Bash tab so the person can watch it.
+    pub fn harness_get_row(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
+        let p = self.palette;
+        let cmd = crate::harness::get_command(&crate::harness::own_copy_dir());
+        ui.horizontal(|ui| {
+            if ui.add(egui::Button::new(RichText::new("Get apsolut-agents").color(p.on_primary)).fill(p.primary).corner_radius(p.cr(7))).on_hover_text(&cmd).clicked() {
+                actions.push(Action::RunHarness(cmd.clone()));
+            }
+            ui.label(RichText::new(format!("into {}", crate::harness::shown_path(&crate::harness::own_copy_dir()))).size(11.5).color(p.faint));
+        });
+    }
+
+    /// "Update": moves the downloaded copy to the newest published version.
+    pub fn harness_update_row(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
+        let p = self.palette;
+        let dir = crate::harness::own_copy_dir();
+        let v = std::fs::read_to_string(dir.join("VERSION")).map(|s| s.trim().trim_start_matches('v').to_string()).unwrap_or_default();
+        ui.horizontal(|ui| {
+            let cmd = crate::harness::update_command(&dir);
+            if ui.button("Update apsolut-agents").on_hover_text(&cmd).clicked() {
+                actions.push(Action::RunHarness(cmd));
+            }
+            ui.label(
+                RichText::new(format!(
+                    "Downloaded copy{}. Update fetches the newest version; a version newer than {PROTOCOL_PIN} makes boards ask before they're read.",
+                    if v.is_empty() { String::new() } else { format!(", version {v}") }
+                ))
+                .size(11.5)
+                .color(p.faint),
+            );
+        });
     }
 
     /// A section heading with a one-line explanation under it.
