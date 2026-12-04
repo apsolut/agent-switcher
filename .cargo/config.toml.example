@@ -1,0 +1,9 @@
+# Copy to .cargo/config.toml if you build with Rust's GNU toolchain on Windows and MinGW
+# isn't on PATH. Replace <MINGW_BIN> with your MinGW bin folder, for example
+# C:/Users/<you>/AppData/Local/Programs/winlibs-mingw/mingw64/bin
+# (.cargo/config.toml is ignored by git because it holds paths from your computer.)
+# With the MSVC toolchain (Visual Studio Build Tools) you don't need this file.
+
+[target.x86_64-pc-windows-gnu]
+linker = "<MINGW_BIN>/gcc.exe"
+rustflags = ["-C", "dlltool=<MINGW_BIN>/dlltool.exe"]

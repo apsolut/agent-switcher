@@ -1,0 +1,138 @@
+# Agent Switchyard
+
+A desktop workspace for coding agents on Windows: chat with **Claude Code**, **Codex**,
+**Command Code**, **Antigravity** (`agy`), **Gemini CLI** or **Mistral Vibe** per project
+(the last four through the Agent Client Protocol), approve what they want to do, keep a queue of prompts, use a real terminal, and watch
+an [apsolut-agents](https://github.com/apsolut/apsolut-agents) board — all in one small native
+program written in Rust (egui).
+
+![A chat in Agent Switchyard (Carbon theme): the agent's steps, its answer, and two queued prompts](docs/screenshots/chat-carbon.png)
+
+| Light theme | Agents it finds |
+| --- | --- |
+| ![The same chat in the Light theme](docs/screenshots/chat.png) | ![Settings → Providers listing Codex, Claude, Command Code, Antigravity, Gemini CLI and Mistral Vibe](docs/screenshots/providers.png) |
+
+## Download
+
+Get `agent-switchyard-<version>-windows-x64.exe` (or the .zip) from the
+[Releases](../../releases) page. It's one program with nothing to set up: run it, and
+Settings → About → Install adds it to the Start menu if you want.
+
+- Windows 10 or 11, 64-bit. You also need at least one agent installed and signed in (Claude
+  Code, Codex, Command Code, agy, Gemini CLI or Mistral Vibe).
+- The program isn't code-signed yet, so Windows SmartScreen may say it doesn't recognise it:
+  choose **More info**, then **Run anyway**. `SHA256SUMS.txt` beside it lists each file's
+  checksum (`Get-FileHash <file>` in PowerShell shows yours).
+
+> **Unofficial.** Agent Switchyard is an independent project inspired by
+> [T3 Code](https://github.com/pingdotgg/t3code). It is not affiliated with, endorsed by or
+> maintained by T3 Tools, Inc. Its design and some of its interface wording come from T3 Code,
+> which is MIT-licensed; see [NOTICE.md](NOTICE.md) for exactly what, and T3 Code's licence.
+
+## What it does
+
+- Chats per project, with live replies, Shift+Enter for new lines, rich paste (pictures, files).
+- Four access levels: Supervised (asks before acting), Auto-accept edits, Auto, Full access.
+- A prompt queue you can edit, reorder and send now; a list of recent prompts.
+- A terminal with tabs (PowerShell, Git Bash, cmd).
+- A read-only board for projects that use apsolut-agents, with Start a night and setup help.
+- Themes: Light, Dark, Ghibli, Paper, Carbon.
+
+## Privacy
+
+Agent Switchyard contains no networking code and sends nothing anywhere. The agents it starts
+talk to their own services under your own sign-in. By default Agent Switchyard asks Claude Code
+and Codex to turn off their usage reporting; for the other agents no such switch has been
+checked, so their own settings apply. See Settings → Privacy.
+
+Gemini CLI and Mistral Vibe are detected when installed, but chatting with them hasn't been
+tested yet.
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| All source code | `src/` (Rust; `main.rs` starts the app, `app.rs` holds its state, one file per part: `chat.rs`, `board.rs`, `term.rs`, `settings.rs`, `agent.rs`...) |
+| Build settings and libraries | `Cargo.toml` (name, version, dependencies), `build.rs` (puts the icon and version into the .exe) |
+| The built program | `target/release/agent-switchyard.exe` after a build (not kept in git) |
+| The installed copy | `%LOCALAPPDATA%\Programs\AgentSwitchyard\AgentSwitchyard.exe`, plus a Start-menu shortcut |
+| Your chats, projects and settings | `%APPDATA%\agent-switchyard\state.json` (never in this folder) |
+
+You build from this folder (the one with `Cargo.toml`); everything the app is made of is in it.
+
+## What goes online
+
+Everything needed to rebuild and keep working on Agent Switchyard, and nothing else.
+
+**In the repository**
+
+| File | Why |
+| --- | --- |
+| `src/` | All the code. |
+| `Cargo.toml`, `Cargo.lock` | The name, version and libraries, pinned to the exact versions that built this release. |
+| `build.rs` | Puts the icon and version into the .exe. |
+| `.cargo/config.toml.example` | How to point a GNU build at MinGW (fill in your own folder). |
+| `.github/workflows/release.yml` | Lets GitHub build and release the .exe (see "Making a release"). |
+| `docs/screenshots/` | The pictures at the top of this page (made with `--screenshot`, sample data only). |
+| `README.md`, `CHANGELOG.md` | How to build, what changed. |
+| `LICENSE`, `NOTICE.md`, `THIRD-PARTY-LICENSES.md` | The licence and the credits; they must travel with the code. |
+| `.gitignore` | Keeps everything below out. |
+
+**Never in the repository** (`.gitignore` already blocks these)
+
+- **Build output:** `target/`, any `.exe`, `.pdb` or `.dll`. Anyone can rebuild them; releases go on GitHub's Releases page instead.
+- **Your machine's settings:** `.cargo/config.toml` (it holds your own folder paths).
+- **Your data:** chats, projects and settings live in `%APPDATA%\agent-switchyard\state.json`, outside this folder. Never copy it in: chats can contain code, paths and anything you pasted.
+- **Logs and dumps:** `*.log`, `*.dmp`. Agent Switchyard writes no log files itself.
+- **Secrets:** `.env` files, keys and certificates (`*.pem`, `*.key`, `*.pfx`), tokens. Agent Switchyard stores no passwords or API keys: each agent keeps its own sign-in in your user profile.
+- **Working notes from the rebuild:** `shots/` (screenshots, one of T3 Code), `research/` (probes and downloaded files), `MECHANICS.md`, `mechanics.json`.
+
+Before the first push, run `git status` and read the list; if something unexpected shows up, add it to `.gitignore` first. Once a secret is pushed, treat it as leaked and change it, even if you delete the file afterwards.
+
+## Build
+
+You need Rust (https://rustup.rs) and at least one of the agents installed and signed in.
+
+**MSVC toolchain** (should work; so far only the GNU toolchain below has been tested):
+
+```
+cargo build --release
+```
+
+**GNU toolchain:** install MinGW-w64 (for example WinLibs), copy
+`.cargo/config.toml.example` to `.cargo/config.toml` and fill in its bin folder. For the icon,
+set `AGENT_SWITCHYARD_MINGW_BIN` to the same folder if it isn't in
+`%LOCALAPPDATA%\Programs\winlibs-mingw\mingw64\bin`.
+
+The program is `target/release/agent-switchyard.exe`. Settings → About → Install adds it to the Start
+menu (or run it with `--install`).
+
+## Making a release
+
+GitHub can build the program for you; no .exe is ever committed. (The job hasn't run on
+GitHub yet and builds with the MSVC toolchain, so watch the first run. If it fails, upload a
+local build by hand as described below.)
+
+1. Raise `version` in `Cargo.toml` and add a section for it at the top of `CHANGELOG.md`.
+2. Commit and push.
+3. Tag that version and push the tag:
+   ```
+   git tag v0.11.0
+   git push origin v0.11.0
+   ```
+4. On GitHub's Actions tab the **Release** job tests and builds the program on a Windows
+   machine (a few minutes), then makes a **draft** release with the .exe, a .zip (program plus
+   readme and licences) and `SHA256SUMS.txt`, with that version's CHANGELOG section as notes.
+5. Open Releases, read the draft, press **Publish**.
+
+The job stops if the tag and `Cargo.toml` disagree. Actions → Release → **Run workflow** builds
+the same files without releasing (download them from the run's Artifacts). You can also skip
+all this and upload `target/release/agent-switchyard.exe` to a release by hand.
+
+New pictures for this page: `agent-switchyard.exe --screenshot docs/screenshots/chat.png --view thread`
+(also `--theme carbon`, or `--view providers`). They use built-in sample data, never your chats.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). Credits: [NOTICE.md](NOTICE.md). Libraries:
+[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

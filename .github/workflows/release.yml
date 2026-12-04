@@ -1,0 +1,85 @@
+# Builds agent-switchyard.exe on GitHub's own Windows machine and attaches it to a release.
+#
+# Make a release: raise the version in Cargo.toml, add it to CHANGELOG.md, commit, then
+#   git tag v0.11.0
+#   git push origin v0.11.0
+# GitHub builds and tests the program and creates a DRAFT release with the .exe, a .zip and
+# their checksums. Read it on the Releases page, then press Publish.
+#
+# "Run workflow" on the Actions tab builds the same files without making a release (they
+# appear under the run's Artifacts).
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      # GitHub's machine uses the MSVC toolchain: link its C runtime into the .exe so it starts
+      # on computers without the Visual C++ redistributable (no VCRUNTIME140.dll needed).
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Tag matches Cargo.toml
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $ver = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ("v$ver" -ne $env:TAG) { throw "Tag $env:TAG doesn't match Cargo.toml version $ver" }
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ver = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          $name = "agent-switchyard-$ver-windows-x64"
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item target/release/agent-switchyard.exe "dist/$name.exe"
+          New-Item -ItemType Directory "pkg/$name" -Force | Out-Null
+          Copy-Item target/release/agent-switchyard.exe, README.md, CHANGELOG.md, LICENSE, NOTICE.md, THIRD-PARTY-LICENSES.md "pkg/$name/"
+          Compress-Archive -Path "pkg/$name" -DestinationPath "dist/$name.zip"
+          Get-ChildItem dist | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+          # This version's CHANGELOG section becomes the release notes.
+          $lines = Get-Content CHANGELOG.md
+          $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($ver)) " | Select-Object -First 1).LineNumber
+          $notes = @()
+          if ($start) { foreach ($l in $lines[$start..($lines.Count - 1)]) { if ($l -match '^## ') { break }; $notes += $l } }
+          $notes += ""
+          $notes += "Unsigned program: Windows SmartScreen may say it doesn't recognise it. Choose More info, then Run anyway. SHA256SUMS.txt lists each file's checksum."
+          Set-Content notes.md $notes
+
+      - name: Keep the files with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-switchyard-windows-x64
+          path: dist/*
+
+      - name: Draft a release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create $env:TAG (Get-ChildItem dist).FullName --draft --title "Agent Switchyard $env:TAG" --notes-file notes.md

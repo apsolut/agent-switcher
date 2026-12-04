@@ -1,0 +1,57 @@
+# What stays OFF GitHub. See README → "What goes online".
+.apsolut/
+.commandcode/
+.claude/
+# Build output (cargo rebuilds it): programs, debug symbols, the moved-aside copies
+/target/
+*.exe
+*.pdb
+*.dll
+*.o
+*.ico
+
+# Local, machine-specific build settings (copy .cargo/config.toml.example instead)
+/.cargo/config.toml
+
+# Working files from the rebuild: screenshots (one is of T3 Code itself), probes, notes
+/shots/
+/research/
+/MECHANICS.md
+/mechanics.json
+
+# Logs, crash dumps and the app's saved data, if one is ever copied here
+*.log
+*.dmp
+*.tmp
+*.bak
+*.damaged
+state.json
+state.*.json
+
+# Secrets: keys, tokens, certificates, environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+secrets.*
+credentials.*
+.npmrc
+.netrc
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store
